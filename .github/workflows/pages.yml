@@ -3,11 +3,12 @@ name: Mettre à jour et publier
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17,47 * * * *'
   push:
     branches: [main]
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -29,14 +30,29 @@ jobs:
           node-version: '24'
       - name: Tester
         run: npm test
+      - id: pages
+        uses: actions/configure-pages@v5
+      - id: guard
+        name: Vérifier la dernière tentative et les données publiées
+        run: node scripts/update-guard.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
       - name: Récupérer les données RTE
+        if: steps.guard.outputs.fetch_allowed == 'true'
         run: npm run update
         env:
           RTE_CLIENT_ID: ${{ secrets.RTE_CLIENT_ID }}
           RTE_CLIENT_SECRET: ${{ secrets.RTE_CLIENT_SECRET }}
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
+        if: steps.guard.outputs.fetch_allowed == 'true'
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+        if: steps.guard.outputs.fetch_allowed == 'true'
+      - name: Signaler le retard des données
+        if: steps.guard.outputs.alert == 'true'
+        run: |
+          echo "::error::Les données publiées avaient plus de deux heures lors de la vérification."
+          exit 1
