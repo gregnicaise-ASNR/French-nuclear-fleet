@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -56,3 +57,16 @@ jobs:
         run: |
           echo "::error::Les données publiées avaient plus de deux heures lors de la vérification."
           exit 1
+      - name: Notifier la publication
+        if: steps.deployment.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          title="Notifications de publication"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")
+          if [ -z "$number" ]; then
+            url=$(gh issue create --title "$title" --body "Ce ticket reçoit un commentaire à chaque publication des données RTE.")
+            number=${url##*/}
+          fi
+          gh issue comment "$number" --body "@gregnicaise-ASNR Données RTE mises à jour et publiées : $PAGE_URL ($(date -u '+%Y-%m-%d %H:%M UTC'))"
