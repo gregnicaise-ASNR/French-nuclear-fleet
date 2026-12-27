@@ -1,5 +1,5 @@
 export const messages = {
-  pageTitle: ['Suivi du parc nucléaire | France', 'French Nuclear | France'],
+  pageTitle: ['French nuclear', 'French nuclear'],
   description: ['Découvrez la puissance électrique nette injectée sur le réseau par les réacteurs nucléaires français, à partir des données RTE.', 'Explore the net electrical power injected into the grid by French nuclear reactors, using RTE data.'],
   brandHome: ['Accueil du suivi du parc nucléaire', 'French Nuclear home'],
   language: ['Choisir la langue', 'Choose language'],

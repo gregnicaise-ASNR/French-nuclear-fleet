@@ -1,6 +1,6 @@
 import { HOUR, groupUnitsBySite, latestSnapshot, nearestReading, pointsForPeriod, timeTicks, unitStatus } from './logic.js?v=3';
 import { franceOutline, sites } from './sites.js?v=1';
-import { translate } from './i18n.js?v=13';
+import { translate } from './i18n.js?v=14';
 import { reactorModel } from './models.js?v=1';
 
 const $ = id => document.getElementById(id);
