@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Suivi de la puissance électrique nette injectée par les groupes nucléaires français, d'après les données RTE.">
+  <title>Puissance nucléaire | Données RTE</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">●</span> Observatoire électrique</a>
+      <span class="header-note">Données publiques · France</span>
+    </div>
+  </header>
+  <main class="container">
+    <section class="intro">
+      <p class="eyebrow"><span class="dot"></span> DONNÉES RTE · PRODUCTION NUCLÉAIRE</p>
+      <h1>La puissance nucléaire,<br><span>groupe par groupe.</span></h1>
+      <p class="lead">Explorez la puissance électrique nette injectée sur le réseau par les groupes nucléaires français.</p>
+      <p class="update" id="status" role="status">Chargement des données…</p>
+    </section>
+    <section class="summary" aria-label="Synthèse des données">
+      <article class="card"><p class="label">Puissance observée</p><p class="big" id="total">— <small>MW</small></p><p class="muted" id="total-note">Au dernier intervalle disponible</p></article>
+      <article class="card"><p class="label">Groupes renseignés</p><p class="big" id="count">—</p><p class="muted">Au même intervalle de mesure</p></article>
+      <article class="card"><p class="label">Dernière mesure</p><p class="big date" id="measurement">—</p><p class="muted">Heure de Paris · données en différé</p></article>
+    </section>
+    <section class="panel" aria-labelledby="chart-title">
+      <div class="section-head">
+        <div><p class="eyebrow">ÉVOLUTION</p><h2 id="chart-title">Historique d’un groupe</h2><p class="muted">Puissance électrique injectée, en MW.</p></div>
+        <div class="controls">
+          <label class="select-label">Groupe de production <select id="unit-select" disabled><option>Chargement…</option></select></label>
+          <label class="select-label">Période <select id="period" disabled><option value="all">Historique disponible</option><option value="24">24 dernières heures</option></select></label>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chart" role="img" aria-label="Graphique de la puissance du groupe sélectionné"></div>
+      <p class="muted chart-note" id="chart-note">Les données absentes ne sont pas assimilées à zéro.</p>
+    </section>
+    <section class="panel" aria-labelledby="table-title">
+      <div class="section-head">
+        <div><p class="eyebrow">DÉTAIL PAR GROUPE</p><h2 id="table-title">Dernières mesures</h2><p class="muted">Les noms et identifiants sont ceux transmis par RTE.</p></div>
+        <label class="select-label">Rechercher <input id="search" type="search" placeholder="Nom ou code EIC" disabled></label>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Groupe</th><th>Code EIC</th><th>Intervalle de mesure</th><th class="right">Puissance nette</th></tr></thead><tbody id="rows"><tr><td colspan="4">En attente des données.</td></tr></tbody></table></div>
+      <p class="muted">Chaque ligne présente la dernière mesure disponible pour ce groupe : les horaires peuvent différer.</p>
+    </section>
+    <section class="about">
+      <h2>À propos des données</h2>
+      <p>Les données représentent la puissance électrique nette injectée sur le réseau, et non la puissance thermique. Une valeur négative peut correspondre à la consommation des auxiliaires d’un groupe qui ne produit pas.</p>
+      <p>Les mesures sont établies en H+1 ; elles ne sont pas instantanées. La somme ci-dessus ne concerne que les groupes renseignés au dernier intervalle disponible : elle peut être incomplète. Aucun état de fonctionnement n’est déduit d’une donnée manquante.</p>
+      <p>Source : <a href="https://data.rte-france.com/catalog/-/api/production/Actual+Generation/v1.1">API Actual Generation de RTE</a> · Données © RTE.</p>
+    </section>
+  </main>
+  <footer><div class="container">Observatoire électrique <span>·</span> Une visualisation indépendante des données RTE</div></footer>
+</body>
+</html>

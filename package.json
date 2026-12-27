@@ -1,0 +1,12 @@
+{
+  "name": "suivi-reacteurs-rte",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "update": "node scripts/update.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
