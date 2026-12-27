@@ -1,5 +1,3 @@
 # Suivi de la puissance nucléaire
 
 Site statique présentant la **puissance électrique nette injectée sur le réseau**, en MW, par groupe nucléaire, à partir de l'API [Actual Generation de RTE](https://data.rte-france.com/catalog/-/api/production/Actual+Generation/v1.1). Il ne calcule pas la puissance thermique.
-
-Le workflow vérifie les données deux fois par heure et attend au moins une heure après la fin de chaque tentative RTE, y compris après un échec. Les publications et lancements manuels sont également différés si nécessaire. Si les données publiées ont plus de deux heures, une étape signale volontairement un échec après une éventuelle mise à jour ; les alertes identiques sont espacées de deux heures. Les notifications GitHub Actions par e-mail doivent être activées dans les paramètres du compte. Cette surveillance dépend elle-même de GitHub Actions et ne détecte pas les tentatives RTE effectuées hors de ce workflow. Une ancienne exécution relancée depuis GitHub utilise sa version historique du workflow et peut contourner cette vérification ; utiliser plutôt « Run workflow » sur la branche principale.
