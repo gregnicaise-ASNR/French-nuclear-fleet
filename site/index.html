@@ -3,56 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Suivi de la puissance électrique nette injectée par les groupes nucléaires français, d'après les données RTE.">
-  <title>Puissance nucléaire | Données RTE</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <meta name="description" data-i18n-content="description" content="Découvrez la puissance électrique nette injectée sur le réseau par les réacteurs nucléaires français, à partir des données RTE.">
+  <title data-i18n="pageTitle">Suivi du parc nucléaire | France</title>
+  <link rel="stylesheet" href="style.css?v=19">
+  <script type="module" src="app.js?v=20"></script>
 </head>
 <body>
-  <header class="header">
-    <div class="container header-content">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">●</span> Observatoire électrique</a>
-      <span class="header-note">Données publiques · France</span>
-    </div>
-  </header>
-  <main class="container">
-    <section class="intro">
-      <p class="eyebrow"><span class="dot"></span> DONNÉES RTE · PRODUCTION NUCLÉAIRE</p>
-      <h1>La puissance nucléaire,<br><span>groupe par groupe.</span></h1>
-      <p class="lead">Explorez la puissance électrique nette injectée sur le réseau par les groupes nucléaires français.</p>
-      <p class="update" id="status" role="status">Chargement des données…</p>
-    </section>
-    <section class="summary" aria-label="Synthèse des données">
-      <article class="card"><p class="label">Puissance observée</p><p class="big" id="total">— <small>MW</small></p><p class="muted" id="total-note">Au dernier intervalle disponible</p></article>
-      <article class="card"><p class="label">Groupes renseignés</p><p class="big" id="count">—</p><p class="muted">Au même intervalle de mesure</p></article>
-      <article class="card"><p class="label">Dernière mesure</p><p class="big date" id="measurement">—</p><p class="muted">Heure de Paris · données en différé</p></article>
-    </section>
-    <section class="panel" aria-labelledby="chart-title">
-      <div class="section-head">
-        <div><p class="eyebrow">ÉVOLUTION</p><h2 id="chart-title">Historique d’un groupe</h2><p class="muted">Puissance électrique injectée, en MW.</p></div>
-        <div class="controls">
-          <label class="select-label">Groupe de production <select id="unit-select" disabled><option>Chargement…</option></select></label>
-          <label class="select-label">Période <select id="period" disabled><option value="all">Historique disponible</option><option value="24">24 dernières heures</option></select></label>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" data-i18n-aria-label="brandHome" aria-label="Accueil du suivi du parc nucléaire">
+        <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true">
+          <path class="reactor-building" d="M5 35V18a15 15 0 0 1 30 0v17Z"></path>
+          <path class="reactor-bolt" d="M22 9 14 22h6l-2 9 9-14h-6Z"></path>
+        </svg>
+        <strong><span class="brand-accent">FRENCH</span>NUCLEAR</strong>
+      </a>
+      <div class="topbar-right">
+        <div class="language-switch" role="group" data-i18n-aria-label="language" aria-label="Choisir la langue">
+          <button type="button" id="language-fr" aria-label="Français" aria-pressed="true">FR</button>
+          <button type="button" id="language-en" aria-label="English" aria-pressed="false">EN</button>
         </div>
       </div>
-      <div class="chart-wrap" id="chart" role="img" aria-label="Graphique de la puissance du groupe sélectionné"></div>
-      <p class="muted chart-note" id="chart-note">Les données absentes ne sont pas assimilées à zéro.</p>
-    </section>
-    <section class="panel" aria-labelledby="table-title">
-      <div class="section-head">
-        <div><p class="eyebrow">DÉTAIL PAR GROUPE</p><h2 id="table-title">Dernières mesures</h2><p class="muted">Les noms et identifiants sont ceux transmis par RTE.</p></div>
-        <label class="select-label">Rechercher <input id="search" type="search" placeholder="Nom ou code EIC" disabled></label>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="pulse-dot"></span> <span data-i18n="heroLabel">PRODUCTION ÉLECTRIQUE</span> <span class="eyebrow-separator">/</span> FRANCE</p>
+        <h1 id="page-title"><span class="hero-title" data-i18n="heroTitle">Le parc nucléaire</span> <span data-i18n="heroAccent">en France</span></h1>
+        <p class="intro" data-i18n="intro">Puissance électrique nette injectée sur le réseau, réacteur par réacteur.</p>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>Groupe</th><th>Code EIC</th><th>Intervalle de mesure</th><th class="right">Puissance nette</th></tr></thead><tbody id="rows"><tr><td colspan="4">En attente des données.</td></tr></tbody></table></div>
-      <p class="muted">Chaque ligne présente la dernière mesure disponible pour ce groupe : les horaires peuvent différer.</p>
+      <div class="paris-clock" data-i18n-aria-label="clockAria" aria-label="Heure actuelle à Paris"><span class="clock-label" data-i18n="clockLabel">HEURE LOCALE · EUROPE / PARIS</span><time id="clock-time">--:--:--</time><span id="clock-date" class="clock-date" data-i18n="loadingDate">Chargement de la date…</span></div>
     </section>
-    <section class="about">
-      <h2>À propos des données</h2>
-      <p>Les données représentent la puissance électrique nette injectée sur le réseau, et non la puissance thermique. Une valeur négative peut correspondre à la consommation des auxiliaires d’un groupe qui ne produit pas.</p>
-      <p>Les mesures sont établies en H+1 ; elles ne sont pas instantanées. La somme ci-dessus ne concerne que les groupes renseignés au dernier intervalle disponible : elle peut être incomplète. Aucun état de fonctionnement n’est déduit d’une donnée manquante.</p>
-      <p>Source : <a href="https://data.rte-france.com/catalog/-/api/production/Actual+Generation/v1.1">API Actual Generation de RTE</a> · Données © RTE.</p>
+
+    <div class="update-bar" id="status" role="status"><span class="status-dot"></span><span id="status-text">Chargement des données RTE…</span></div>
+
+    <section class="summary" data-i18n-aria-label="fleetOverview" aria-label="Vue d'ensemble du parc">
+      <article class="stat"><span class="stat-label" data-i18n="netPower">PUISSANCE NETTE OBSERVÉE</span><p class="stat-value" id="total">— <small>MWe</small></p><p class="stat-note" id="total-note" data-i18n="latestAvailable">Dernier intervalle de mesure disponible</p></article>
+      <article class="stat"><span class="stat-label" data-i18n="unitsReporting">RÉACTEURS AVEC MESURE</span><p class="stat-value" id="count">—</p><p class="stat-note" data-i18n="latestMeasurement">Au dernier intervalle de mesure</p></article>
+      <article class="stat"><span class="stat-label" data-i18n="aboveStat">AU-DESSUS DE 30 MWe</span><p class="stat-value" id="above">—</p><p class="stat-note" data-i18n="unitsWithReading">Réacteurs avec une mesure actuelle</p></article>
+      <article class="stat"><span class="stat-label" data-i18n="latestInterval">DERNIER INTERVALLE</span><p class="stat-value stat-date" id="measurement">—</p><p class="stat-note" data-i18n="startParis">Début · heure de Paris</p></article>
+    </section>
+
+    <section class="map-section" aria-labelledby="map-title">
+      <div class="map-heading"><p class="eyebrow">01 <span class="eyebrow-separator">/</span> <span data-i18n="siteLocations">LOCALISATION DES SITES</span></p><h2 id="map-title" class="sr-only" data-i18n="siteLocations">LOCALISATION DES SITES</h2><p class="section-description" data-i18n="selectSite">Sélectionnez un site pour comparer la puissance de ses réacteurs.</p></div>
+      <div class="map-panel">
+        <div class="map-scroll"><div class="france-map" id="france-map" data-i18n-aria-label="mapAria" aria-label="Carte des centrales nucléaires en France métropolitaine"><svg id="map-outline" viewBox="0 0 600 650" preserveAspectRatio="none" aria-hidden="true"></svg><div id="map-sites"></div></div></div>
+        <aside class="map-aside">
+          <p class="eyebrow"><span data-i18n="siteIndex">LISTE DES SITES</span> <span class="eyebrow-separator">/</span> FRANCE</p>
+          <h3 data-i18n="powerStations">Centrales nucléaires</h3>
+          <p class="map-caption" data-i18n="mapCaption">Chaque carré représente un réacteur. Les couleurs utilisent le même seuil de 30 MWe que la vue des réacteurs.</p>
+          <div class="map-legend legend"><span><i class="legend-dot green"></i> <span data-i18n="above">Au-dessus de 30 MWe</span></span><span><i class="legend-dot grey"></i> <span data-i18n="below">30 MWe ou moins</span></span><span><i class="legend-dot unknown"></i> <span data-i18n="unknown">Aucune mesure actuelle</span></span></div>
+          <div class="site-index" id="site-index"></div>
+          <p id="unmapped" class="map-warning" role="status" hidden></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="fleet-section" aria-labelledby="fleet-title">
+      <div class="section-top">
+        <div><p class="eyebrow">02 <span class="eyebrow-separator">/</span> <span data-i18n="unitBreakdown">DÉTAIL PAR RÉACTEUR</span></p><h2 id="fleet-title" class="sr-only" data-i18n="unitOverview">Vue des réacteurs</h2><p class="section-description" data-i18n="selectUnit">Sélectionnez un réacteur pour consulter l'historique de sa production.</p></div>
+        <div class="section-controls">
+          <label class="search-wrap"><span aria-hidden="true">⌕</span><span class="sr-only" data-i18n="searchUnits">Rechercher un réacteur</span><input id="search" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Rechercher un réacteur ou un code EIC" disabled></label>
+          <label class="period-wrap"><span class="sr-only" data-i18n="chartRange">Période du graphique</span><select id="period" disabled><option value="24" data-i18n="last24">Dernières 24 heures</option><option value="all" data-i18n="history">Historique disponible</option></select></label>
+        </div>
+      </div>
+      <div class="legend-bar">
+        <div class="legend"><span><i class="legend-dot green"></i> <span data-i18n="above">Au-dessus de 30 MWe</span></span><span><i class="legend-dot grey"></i> <span data-i18n="below">30 MWe ou moins</span></span><span><i class="legend-dot unknown"></i> <span data-i18n="unknown">Aucune mesure actuelle</span></span></div>
+        <span id="grid-count" data-i18n="waiting">En attente des données</span>
+      </div>
+      <div id="grid" class="unit-grid" aria-live="polite"></div>
+      <p class="empty-message" id="empty" data-i18n="noMatches" hidden>Aucun réacteur ne correspond à votre recherche.</p>
+      <p class="grid-footnote" data-i18n="gridFootnote">Chaque graphique possède sa propre échelle. « Actuelle » désigne le dernier intervalle retourné par RTE ; une donnée absente n'est pas zéro.</p>
+    </section>
+
+    <details class="data-table">
+      <summary><span data-i18n="viewTable">Afficher les dernières mesures sous forme de tableau</span><span aria-hidden="true">↗</span></summary>
+      <div class="table-wrap"><table><thead><tr><th data-i18n="unit">Réacteur</th><th data-i18n="eic">Code EIC</th><th data-i18n="measurementParis">Intervalle de mesure · heure de Paris</th><th data-i18n="netPowerTable">Puissance nette</th></tr></thead><tbody id="rows"><tr><td colspan="4" data-i18n="waitingSentence">En attente des données.</td></tr></tbody></table></div>
+      <p data-i18n="tableNote">Chaque ligne présente la dernière mesure disponible du réacteur ; les horaires peuvent différer.</p>
+    </details>
+
+    <section class="methodology" aria-labelledby="method-title">
+      <div>
+        <p class="eyebrow">03 <span class="eyebrow-separator">/</span> <span data-i18n="aboutSection">À PROPOS</span></p>
+        <h2 id="method-title" class="sr-only" data-i18n="aboutHeading">À propos</h2>
+      </div>
+      <div class="method-copy">
+        <h3 data-i18n="methodTitle">Méthode et sources</h3>
+        <p><span data-i18n="method1Start">Les valeurs représentent la </span><strong data-i18n="method1Strong">puissance électrique nette injectée sur le réseau</strong><span data-i18n="method1End">, et non la puissance thermique du réacteur. Des valeurs négatives peuvent apparaître lorsqu'un réacteur qui ne produit pas consomme de l'électricité pour ses auxiliaires.</span></p>
+        <p data-i18n="method2">Le Réseau de transport d’électricité (RTE) diffuse ces mesures horaires en H+1. Elles sont différées, pas instantanées. Le total inclut uniquement les réacteurs disposant d'une mesure au dernier intervalle et peut être incomplet. Les couleurs décrivent la puissance mesurée, pas un état technique.</p>
+        <p><span data-i18n="source">Source :</span> <a href="https://data.rte-france.com/catalog/-/api/production/Actual+Generation/v1.1">RTE Actual Generation API ↗</a> · © RTE</p>
+        <p><span data-i18n="developedBy">Développé par</span> <a href="https://gregorynicaise.github.io/">Gregory ORTEGA NICAISE</a> (2027)</p>
+        <p><span data-i18n="contact">Contact :</span> <a href="https://www.linkedin.com/in/greg-ortega-nicaise-asnr">LinkedIn ↗</a></p>
+      </div>
     </section>
   </main>
-  <footer><div class="container">Observatoire électrique <span>·</span> Une visualisation indépendante des données RTE</div></footer>
+
+  <dialog id="unit-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow"><span data-i18n="unitDetail">DÉTAIL DU RÉACTEUR</span> <span class="eyebrow-separator">/</span> <span data-i18n="rteData">DONNÉES RTE</span></p><h2 id="dialog-title"></h2><p class="dialog-id" id="dialog-id"></p></div>
+      <button id="dialog-close" class="close-button" type="button" data-i18n-aria-label="closeUnit" aria-label="Fermer le détail du réacteur">×</button>
+    </div>
+    <div class="dialog-stats">
+      <div><span class="stat-label" data-i18n="latestNetPower">DERNIÈRE PUISSANCE NETTE</span><p class="dialog-value" id="dialog-power">—</p></div>
+    </div>
+    <div class="dialog-chart-heading"><div><p class="eyebrow" data-i18n="generationHistory">HISTORIQUE DE PRODUCTION</p><h3><span data-i18n="electricalPower">Puissance électrique</span> <span>/ MWe</span></h3></div><label class="period-wrap"><span class="sr-only" data-i18n="detailRange">Période du graphique détaillé</span><select id="dialog-period"><option value="24" data-i18n="last24">Dernières 24 heures</option><option value="all" data-i18n="history">Historique disponible</option></select></label></div>
+    <div id="dialog-chart" class="detail-chart" role="img"></div>
+    <p class="chart-note chart-footer" id="dialog-chart-note"></p>
+  </dialog>
+
+  <dialog id="site-dialog" aria-labelledby="site-dialog-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow"><span data-i18n="siteDetail">DÉTAIL DU SITE</span> <span class="eyebrow-separator">/</span> <span data-i18n="rteData">DONNÉES RTE</span></p><h2 id="site-dialog-title"></h2></div>
+      <button id="site-dialog-close" class="close-button" type="button" data-i18n-aria-label="closeSite" aria-label="Fermer le détail du site">×</button>
+    </div>
+    <div class="dialog-chart-heading site-chart-heading"><div><h3><span data-i18n="electricalPower">Puissance électrique</span> <span>/ MWe</span></h3></div><label class="period-wrap"><span class="sr-only" data-i18n="siteRange">Période du graphique du site</span><select id="site-dialog-period"><option value="24" data-i18n="last24">Dernières 24 heures</option><option value="all" data-i18n="history">Historique disponible</option></select></label></div>
+    <div id="site-chart-legend" class="series-legend"></div>
+    <div id="site-chart" class="detail-chart" role="img"></div>
+    <p class="chart-note chart-footer" id="site-chart-note"></p>
+  </dialog>
+
 </body>
 </html>
