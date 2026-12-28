@@ -12,10 +12,11 @@ function step(header) {
   return lines.slice(start, end === -1 ? undefined : end).join('\n');
 }
 
-test('schedules one hourly update while retaining push and manual triggers', () => {
-  assert.match(workflow, /^  workflow_dispatch:$/m);
-  assert.match(workflow, /^  push:$/m);
-  assert.deepEqual([...workflow.matchAll(/^\s+- cron: '([^']+)'$/gm)].map(match => match[1]), ['19 * * * *']);
+test('runs on push and manual or external dispatch, without a GitHub schedule', () => {
+  assert.match(workflow, /^  workflow_dispatch:\s*$/m);
+  assert.match(workflow, /^  push:\s*$/m);
+  assert.doesNotMatch(workflow, /^\s+schedule:/m);
+  assert.doesNotMatch(workflow, /^\s+- cron:/m);
 });
 
 test('fetching and publication do not depend on the age of previous attempts', () => {

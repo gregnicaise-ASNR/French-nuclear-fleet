@@ -2,8 +2,6 @@ name: Mettre à jour et publier
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '19 * * * *'
   push:
     branches: [main]
 
