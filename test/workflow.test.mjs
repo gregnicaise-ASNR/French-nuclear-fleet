@@ -15,7 +15,7 @@ function step(header) {
 test('schedules one hourly update while retaining push and manual triggers', () => {
   assert.match(workflow, /^  workflow_dispatch:$/m);
   assert.match(workflow, /^  push:$/m);
-  assert.deepEqual([...workflow.matchAll(/^\s+- cron: '([^']+)'$/gm)].map(match => match[1]), ['17 * * * *']);
+  assert.deepEqual([...workflow.matchAll(/^\s+- cron: '([^']+)'$/gm)].map(match => match[1]), ['19 * * * *']);
 });
 
 test('fetching and publication do not depend on the age of previous attempts', () => {
