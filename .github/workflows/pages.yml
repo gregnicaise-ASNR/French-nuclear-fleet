@@ -3,7 +3,7 @@ name: Mettre à jour et publier
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '17 * * * *'
   push:
     branches: [main]
 
@@ -34,24 +34,22 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - id: guard
-        name: Vérifier la dernière tentative et les données publiées
+        name: Vérifier les données publiées
         run: node scripts/update-guard.mjs
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
       - name: Récupérer les données RTE
-        if: steps.guard.outputs.fetch_allowed == 'true'
         run: npm run update
         env:
           RTE_CLIENT_ID: ${{ secrets.RTE_CLIENT_ID }}
           RTE_CLIENT_SECRET: ${{ secrets.RTE_CLIENT_SECRET }}
       - uses: actions/upload-pages-artifact@v3
-        if: steps.guard.outputs.fetch_allowed == 'true'
         with:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
-        if: steps.guard.outputs.fetch_allowed == 'true'
       - name: Signaler le retard des données
         if: steps.guard.outputs.alert == 'true'
         run: |
@@ -70,3 +68,8 @@ jobs:
             number=${url##*/}
           fi
           gh issue comment "$number" --body "@gregnicaise-ASNR Données RTE mises à jour et publiées : $PAGE_URL ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+      - name: Signaler l'échec de la vérification
+        if: steps.guard.outcome == 'failure'
+        run: |
+          echo "::error::Impossible de vérifier l'ancienneté des données précédemment publiées."
+          exit 1

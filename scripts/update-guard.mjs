@@ -2,7 +2,6 @@ import { appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 const HOUR = 60 * 60 * 1000;
-const FETCH_STEP = 'Récupérer les données RTE';
 const ALERT_STEP = 'Signaler le retard des données';
 
 function timestamp(value, description) {
@@ -52,7 +51,6 @@ export async function checkUpdate({ repository, runId, runAttempt, token, pagesU
     'X-GitHub-Api-Version': '2022-11-28'
   };
   const runs = await paginated(fetchFn, api, headers, 'workflow_runs');
-  let latestAttempt = null;
   let latestAlert = null;
   for (const run of runs) {
     if (!Number.isSafeInteger(run.id) || !Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1) {
@@ -67,15 +65,6 @@ export async function checkUpdate({ repository, runId, runAttempt, token, pagesU
       for (const job of jobs) {
         if (!Array.isArray(job.steps)) throw new Error('Réponse GitHub invalide : étapes absentes.');
         for (const step of job.steps) {
-          if (step.name === FETCH_STEP && step.conclusion !== 'skipped' &&
-              (step.started_at || step.status === 'completed')) {
-            if (!step.started_at) throw new Error('Une tentative RTE antérieure n’a pas de date de début.');
-            if (step.status !== 'completed' || !step.completed_at) {
-              throw new Error('Une tentative RTE antérieure est encore en cours ou son état est inconnu.');
-            }
-            const end = timestamp(step.completed_at, 'Tentative RTE');
-            latestAttempt = Math.max(latestAttempt ?? 0, end);
-          }
           if (step.name === ALERT_STEP && step.conclusion === 'failure' && step.completed_at) {
             const end = timestamp(step.completed_at, 'Alerte précédente');
             latestAlert = Math.max(latestAlert ?? 0, end);
@@ -84,9 +73,8 @@ export async function checkUpdate({ repository, runId, runAttempt, token, pagesU
       }
     }
   }
-  if (latestAttempt > now || latestAlert > now) throw new Error('Une date GitHub est dans le futur.');
+  if (latestAlert > now) throw new Error('Une date GitHub est dans le futur.');
   return {
-    fetchAllowed: latestAttempt === null || now - latestAttempt >= HOUR,
     alert: now - fetchedAt >= 2 * HOUR && (latestAlert === null || now - latestAlert >= 2 * HOUR)
   };
 }
@@ -100,10 +88,7 @@ async function main() {
     pagesUrl: process.env.PAGES_URL
   });
   if (!process.env.GITHUB_OUTPUT) throw new Error('GITHUB_OUTPUT est requis.');
-  await appendFile(process.env.GITHUB_OUTPUT, `fetch_allowed=${result.fetchAllowed}\nalert=${result.alert}\n`);
-  console.log(result.fetchAllowed
-    ? 'Une récupération RTE peut être lancée.'
-    : 'Dernière tentative RTE il y a moins d’une heure : récupération et publication différées.');
+  await appendFile(process.env.GITHUB_OUTPUT, `alert=${result.alert}\n`);
   if (result.alert) console.log('Les données publiées ont plus de deux heures.');
 }
 
