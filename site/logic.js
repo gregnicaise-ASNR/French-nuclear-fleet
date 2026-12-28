@@ -1,5 +1,9 @@
 export const HOUR = 3_600_000;
 
+export function isDataStale(latest, fetchedAt, now = Date.now()) {
+  return now - latest > 12 * HOUR || now - fetchedAt > 12 * HOUR;
+}
+
 export function latestSnapshot(units) {
   const latest = Math.max(...units.flatMap(unit => unit.points.map(point => Date.parse(point.start))));
   const readings = units.map(unit => unit.points.find(point => Date.parse(point.start) === latest)).filter(Boolean);

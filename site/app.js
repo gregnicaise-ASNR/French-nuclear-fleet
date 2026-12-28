@@ -1,4 +1,4 @@
-import { HOUR, groupUnitsBySite, latestSnapshot, nearestReading, pointsForPeriod, timeTicks, unitStatus } from './logic.js?v=3';
+import { groupUnitsBySite, isDataStale, latestSnapshot, nearestReading, pointsForPeriod, timeTicks, unitStatus } from './logic.js?v=4';
 import { franceOutline, sites } from './sites.js?v=1';
 import { translate } from './i18n.js?v=14';
 import { reactorModel } from './models.js?v=1';
@@ -161,7 +161,7 @@ function renderSummary() {
   $('above').textContent = readings.filter(point => point.mw > 30).length;
   $('measurement').textContent = displayDate(latest);
   $('total-note').textContent = t('totalNote', { count: readings.length, total: data.units.length });
-  const stale = Date.now() - latest > 4 * HOUR || Date.now() - Date.parse(data.fetchedAt) > 3 * HOUR;
+  const stale = isDataStale(latest, Date.parse(data.fetchedAt));
   $('status-text').textContent = `${stale ? t('stale') : ''}${t('status', { date: displayDate(data.fetchedAt) })}`;
   $('status').classList.toggle('warning', stale);
 }

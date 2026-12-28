@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupUnitsBySite, latestSnapshot, nearestReading, pointsForPeriod, timeTicks, unitStatus } from '../site/logic.js';
+import { groupUnitsBySite, isDataStale, latestSnapshot, nearestReading, pointsForPeriod, timeTicks, unitStatus } from '../site/logic.js';
 import { reactorModel } from '../site/models.js';
 import { sites } from '../site/sites.js';
 
 const point = (start, mw) => ({ start, mw });
+
+test('marks data as stale only when either timestamp is over 12 hours old', () => {
+  const now = Date.parse('2026-01-02T12:00:00Z');
+  const boundary = now - 12 * 60 * 60 * 1000;
+  assert.equal(isDataStale(boundary, boundary, now), false);
+  assert.equal(isDataStale(boundary - 1, now, now), true);
+  assert.equal(isDataStale(now, boundary - 1, now), true);
+});
 
 test('identifies reactor models, including different models at Flamanville', () => {
   const examples = [
